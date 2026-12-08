@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Environment / secrets
+.env
+*.pem
+*.key
+secrets.*
+
+# Data (keep folders, ignore contents)
+data/raw/*
+data/interim/*
+data/processed/*
+data/external/*
+!data/**/.gitkeep
+
+# Model weights
+models/checkpoints/*
+models/exported/*
+!models/**/.gitkeep
+*.pt
+*.pth
+*.onnx
+*.tflite
+*.engine
+*.h5
+
+# Experiment outputs
+experiments/runs/*
+!experiments/runs/.gitkeep
+wandb/
+mlruns/
+lightning_logs/
+
+# Literature PDFs
+literature/papers/*.pdf
+
+# Firmware build output
+firmware/**/.pio/
+firmware/**/build/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

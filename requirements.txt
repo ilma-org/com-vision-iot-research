@@ -1,0 +1,17 @@
+# Core
+numpy
+opencv-python
+torch
+torchvision
+pyyaml
+
+# IoT
+paho-mqtt
+
+# Analysis
+matplotlib
+pandas
+jupyter
+
+# Dev
+pytest
