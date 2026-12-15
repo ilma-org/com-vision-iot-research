@@ -49,3 +49,6 @@ firmware/**/build/
 .DS_Store
 .vscode/
 .idea/
+
+# torch hub cache
+models/torch/

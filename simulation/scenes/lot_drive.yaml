@@ -1,0 +1,35 @@
+# Same lot as lot.yaml, but cars drive in and out. Units: meters. World axes: x right, y away from the camera, z up.
+image: {width: 640, height: 360, focal: 450}
+camera:
+  position: [6.5, -10.0, 9.0]
+  target: [6.5, 8.0, 0.0]
+lot:
+  rows: 2
+  cols: 5
+  slot_size: [2.6, 5.0]   # width (x), length (y)
+  row_y: [0.0, 11.5]      # y where each row starts
+  x0: 0.0
+car:                      # a low box standing in for a car
+  size_mean: [1.8, 4.2, 1.3]   # x, y, height
+  size_std: [0.08, 0.25, 0.12]
+  jitter: [0.25, 0.4]          # max offset inside the slot (x, y)
+dynamics:                 # chance per frame that a car starts to arrive or leave, while no other car is moving
+  p_init: 0.4
+  p_arrive: 0.006
+  p_leave: 0.006
+motion:                   # cars drive in and out instead of appearing. One car moves at a time.
+  drive_frames: [18, 28]  # frames a drive takes (min, max)
+  lane_y: [7.3, 9.2]      # aisle lane for cars from/to the left (heading +x) and the right (heading -x)
+  x_off: [-6.0, 19.5]     # where cars enter and leave, outside the lot on the left and right
+  yaw_jitter_deg: 3       # parked angle jitter
+light:                    # day cycle across the clip
+  elev_min: 15
+  elev_max: 65
+  az_start: -70
+  az_end: 70
+  bright_min: 0.45
+  bright_max: 1.05
+noise:
+  sigma: [2, 8]
+  blur_prob: 0.1
+roi_height: 1.5           # slot volume height used for the crop region

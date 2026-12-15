@@ -1,17 +1,19 @@
-# Core
+# Core (enough to run the whole prototype pipeline)
 numpy
-opencv-python
-torch
-torchvision
+opencv-python-headless
 pyyaml
+pytest
+
+# Optional: pretrained models (video prototype arms r18-* and r3d18, --embedder resnet18).
+# Install torch from the CPU index. The default PyPI torch is a multi-GB CUDA build.
+# Do not use it on the dev laptop.
+#   pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
+#   pip install timm   # only for run_prototype.py --embedder
 
 # IoT
-paho-mqtt
+# paho-mqtt
 
 # Analysis
-matplotlib
-pandas
-jupyter
-
-# Dev
-pytest
+# matplotlib
+# pandas
+# jupyter
