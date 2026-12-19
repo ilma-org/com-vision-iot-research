@@ -9,7 +9,7 @@ Source: a Gemini conversation plus a web check on 2026-12-14. Mark every entry a
 | FADACS: Few-Shot Adversarial Domain Adaptation for Parking Availability Sensing (PerCom 2021) | https://arxiv.org/abs/2007.08551 | Few-shot + parking, but sensor time series, not camera | Abstract and snippets only. |
 | Few shot clustering for indoor occupancy detection with extremely low-quality images from battery free cameras (SCFC) | https://arxiv.org/abs/2008.05654 | Few-shot + image occupancy, indoor, Siamese | Gemini said it uses SSIM frame sampling and 5+5 labeled images. Not confirmed. Read the paper. |
 | Few-shot generative domain adaptation for PKLot (BRACIS 2025) | https://www.ppgia.pucpr.br/~jean.barddal/assets/pdf/2025_BRACIS_PKLOT.pdf | **Closest to this project.** Few-shot, fixed camera, PKLot, about 256 labeled samples | Found by web check, not by Gemini. Read first. |
-| Parking lot adaptation with low-precision annotations | https://arxiv.org/pdf/2207.11372 | Fine-tune to a target lot with under 1,000 labels | Found by web check. |
+| Evaluation of Different Annotation Strategies for Deployment of Parking Spaces Classification Systems (arXiv 2022) | https://arxiv.org/abs/2207.11372 | Fine-tune to a target lot with under 1,000 labels | Found by web check. Title corrected on 2026-12-19 (it was listed as "Parking lot adaptation with low-precision annotations"). |
 
 ## From Gemini, not checked
 
@@ -27,6 +27,7 @@ Gemini stated that no paper combines fixed-camera parking, few-shot learning and
 
 ## Next
 
+- Update 2026-12-19: every entry above, including the Gemini leads, was checked to exist. Results, the comparison and verified references are in `docs/slides/literature-review.md` and `literature/references.bib`.
 - Read BRACIS 2025 and 2207.11372 fully. Reuse their protocol (cross-lot, k labeled samples) so your numbers compare.
 - Verify the unchecked entries, then add them to `references.bib`.
 - Benchmark datasets to cite: PKLot, CNRPark+EXT, CARPK.
