@@ -86,15 +86,62 @@ Pick one before finalizing the cover slide:
 
 ## Slide 5: Literature Review (การทบทวนวรรณกรรม)
 
-<!-- TODO (Teammate): Add Literature Review comparison here, or place in docs/slides/<topic>.md and link it. -->
-- *(Pending — summarize related theories/papers, strengths, limitations, and gaps; verify entries in `literature/notes/related-work.md` first.)*
+> Full review, comparison table and citation numbers: [`literature-review.md`](literature-review.md). Numbers in brackets match its reference list.
+
+### What Already Exists
+- **Standard datasets:** PKLot [1] and CNRPark+EXT [2] are still images taken minutes apart, not video.
+- **Cross-lot drop:** ~99% on the training lot, but ~88–90% on a new lot [1] and ~84% across datasets [2].
+- **Fewer labels for a new lot:** <1,000 labels are enough [7]. GAN-augmented MobileNetV3 reaches ~97% with 256 real crops [10] (closest work).
+- **Edge systems:** Raspberry Pi CNN [2] and YOLOv11 on an edge device [12] work, but need full training with many labels.
+- *Cue (say next):* "Camera parking detection is solved on the lot you train on. The open problem is a new camera with almost no labels."
+
+### Few-Shot and Video Foundations
+- **Prototype classifiers:** Prototypical Networks [20]. A good pretrained embedding + simple classifier rivals meta-learning [22]–[24].
+- **Domain shift warning:** few-shot accuracy falls as the target domain moves away from natural images [26].
+- **Frame sampling:** video work samples frames to save compute at inference [29], [32]. Fixed-camera video is highly redundant [33].
+- *Cue (say next):* "The tools exist, but they were built for generic images and action videos, not a static parking lot."
+
+### Strengths vs. Limitations
+| Work | Strength | Limitation for us |
+|---|---|---|
+| dos Santos et al. [10] | ~97% with 256 real crops, light model | Still images, hundreds of labels, no device runtime |
+| Hochuli et al. [7], [8] | Few or zero target labels, split by day | Hundreds of labels or none; no video |
+| Amato et al. [2] | On-camera inference, sends state only | Many labels, big cross-dataset drop |
+| OTAM [31] | Few-shot on video | Built for actions, needs meta-training |
+| NoScope [33] | Skips redundant fixed-camera frames | Saves compute, not labels |
+
+### Research Gap
+- **"Few" is not few enough:** parking label-reduction work uses hundreds to thousands of images [7]–[11].
+- **Video not used as the label source:** no study of *which* frames of a fixed-camera video to label [3], [33].
+- **Evaluation leakage:** random splits of near-identical frames inflate results [3], [13]. Split by time instead.
+- *Cue (say next):* "Among the works we reviewed, none combines true few-shot labels, low-fps fixed-camera video and on-device IoT inference."
 
 ---
 
 ## Slide 6: References (เอกสารอ้างอิง)
 
-<!-- TODO (Teammate): Add verified references here and sync them with literature/references.bib. -->
-- *(Pending — add verified, traceable references in consistent academic citation style and update `literature/references.bib`.)*
+> IEEE style. All 43 references are listed in [`literature-review.md`](literature-review.md#references-ieee) and as BibTeX in [`literature/references.bib`](../../literature/references.bib). Slides show only the ones cited above.
+
+- [1] P. R. L. de Almeida *et al.*, "PKLot – A robust dataset for parking lot classification," *Expert Syst. Appl.*, vol. 42, pp. 4937–4949, 2015, doi: 10.1016/j.eswa.2015.02.009.
+- [2] G. Amato *et al.*, "Deep learning for decentralized parking lot occupancy detection," *Expert Syst. Appl.*, vol. 72, pp. 327–334, 2017, doi: 10.1016/j.eswa.2016.10.055.
+- [3] P. R. L. de Almeida *et al.*, "A systematic review on computer vision-based parking lot management applied on public datasets," *Expert Syst. Appl.*, Art. no. 116731, 2022, doi: 10.1016/j.eswa.2022.116731.
+- [7] A. G. Hochuli *et al.*, "Evaluation of different annotation strategies for deployment of parking spaces classification systems," arXiv:2207.11372, 2022.
+- [8] A. G. Hochuli *et al.*, "Deep single models vs. ensembles: Insights for a fast deployment of parking monitoring systems," arXiv:2309.16495, 2023.
+- [9] P. L. Alves *et al.*, "Optimizing parking space classification: Distilling ensembles into lightweight classifiers," arXiv:2410.14705, 2024.
+- [10] A. M. F. dos Santos *et al.*, "A generative domain adaptation scheme for swift deployment of parking monitoring systems," in *Proc. BRACIS*, 2025, pp. 34–49.
+- [11] L. de O. Cunha *et al.*, "An ensemble-based self-taught learning approach for parking space classification under limited data," arXiv:2609.03258, 2026.
+- [12] G. P. C. P. da Luz *et al.*, "Spot-wise smart parking: An edge-enabled architecture with YOLOv11 towards a digital twin," *J. Internet Serv. Appl.*, vol. 17, no. 1, pp. 110–120, 2026, doi: 10.5753/jisa.2026.6664.
+- [13] F. G. Yunganina Mamani *et al.*, "Comparative evaluation of deep learning object detectors for real-time parking occupancy detection under variable lighting conditions," *Sensors*, vol. 26, no. 17, Art. no. 5329, 2026, doi: 10.3390/s26175329.
+- [20] J. Snell, K. Swersky, and R. S. Zemel, "Prototypical networks for few-shot learning," in *Proc. NIPS*, 2017.
+- [22] W.-Y. Chen *et al.*, "A closer look at few-shot classification," in *Proc. ICLR*, 2019.
+- [23] Y. Tian *et al.*, "Rethinking few-shot image classification: A good embedding is all you need?" in *Proc. ECCV*, 2020.
+- [24] Y. Wang *et al.*, "SimpleShot: Revisiting nearest-neighbor classification for few-shot learning," arXiv:1911.04623, 2019.
+- [26] Y. Guo *et al.*, "A broader study of cross-domain few-shot learning," in *Proc. ECCV*, 2020.
+- [29] L. Wang *et al.*, "Temporal segment networks: Towards good practices for deep action recognition," in *Proc. ECCV*, 2016, pp. 20–36.
+- [31] K. Cao *et al.*, "Few-shot video classification via temporal alignment," in *Proc. CVPR*, 2020, pp. 10618–10627.
+- [32] B. Korbar, D. Tran, and L. Torresani, "SCSampler: Sampling salient clips from video for efficient action recognition," in *Proc. ICCV*, 2019.
+- [33] D. Kang *et al.*, "NoScope: Optimizing neural network queries over video at scale," *Proc. VLDB Endow.*, 2017, doi: 10.14778/3137628.3137664.
+- *Cue (say next):* "Every reference was checked against its publisher or arXiv page; the full list with links is in the repo."
 
 ---
 
