@@ -2,29 +2,14 @@
 
 > **Usage:** Bold bullets go on the slide (quick-read). *Cue* lines are speaker prompts for what to say next.
 >
-> **Note for teammates:** Please add your assigned proposal sections directly under the matching placeholders below in `docs/slides/research-proposal.md` (or add a separate `.md` file in `docs/slides/` and link it here). Follow the same short flashcard bullets + *Cue* format so all slides stay consistent.
+> **Status:** Aligned 2026-12-20 across all sections with [`docs/proposal/scope.md`](../proposal/scope.md), [`docs/expected-outcomes-benefits-and-scope/draft.md`](../expected-outcomes-benefits-and-scope/draft.md), and [`docs/slides/literature-review.md`](literature-review.md).
 
 ---
 
-## Slide 0: Research Title (ชื่อเรื่องวิจัย) — Candidates
+## Slide 0: Research Title (ชื่อเรื่องวิจัย)
 
-Pick one before finalizing the cover slide:
-
-1. **Balanced (Default — fits current repo & advisor scope)**
-   - **EN:** Few-Shot Parking Slot Occupancy Detection from Fixed-Camera Video Using Frame Sampling
-   - **TH:** การตรวจจับสถานะช่องจอดรถจากวิดีโอกล้องติดตั้งคงที่ด้วยการเรียนรู้แบบฟิวช็อตและการสุ่มเลือกเฟรม
-
-2. **Label-Efficiency Focus**
-   - **EN:** Label-Efficient Parking Slot Occupancy Detection via Few-Shot Learning and Video Frame Sampling
-   - **TH:** การตรวจจับสถานะช่องจอดรถอย่างประหยัดข้อมูลป้ายกำกับด้วยการเรียนรู้แบบฟิวช็อตและการสุ่มเลือกเฟรมวิดีโอ
-
-3. **Frame-Sampling Focus (Sharpest Research Gap)**
-   - **EN:** Impact of Video Frame Sampling Strategies on Few-Shot Parking Slot Occupancy Detection
-   - **TH:** ผลกระทบของกลยุทธ์การสุ่มเลือกเฟรมวิดีโอต่อการตรวจจับสถานะช่องจอดรถด้วยการเรียนรู้แบบฟิวช็อต
-
-4. **IoT & Event-Driven Focus (Fits IoT limitation study)**
-   - **EN:** Lightweight Few-Shot Vision and Frame Sampling for Event-Driven IoT Parking Slot Monitoring
-   - **TH:** ระบบคอมพิวเตอร์วิทัศน์แบบฟิวช็อตน้ำหนักเบาและการสุ่มเลือกเฟรมสำหรับการตรวจติดตามช่องจอดรถไอโอทีแบบขับเคลื่อนด้วยเหตุการณ์
+- **EN:** Camera-Based Parking Slot Occupancy Detection under Scarce Labeled Data Using Few-Shot and Frame Sampling
+- **TH:** การตรวจจับสถานะช่องจอดรถด้วยกล้องภายใต้ข้อจำกัดข้อมูลป้ายกำกับน้อยด้วยการเรียนรู้แบบฟิวช็อตและการสุ่มเลือกเฟรม
 
 ---
 
@@ -32,55 +17,92 @@ Pick one before finalizing the cover slide:
 
 ### Background & Problem
 - **Per-slot sensors:** high installation and maintenance cost per parking spot.
-- **Reuse existing CCTV:** one fixed camera covers many slots -> scalable foundation for a multi-lot IoT network.
-- *Cue (say next):* "Existing counting systems rely on per-slot sensors that require heavy installation and maintenance. We reuse existing building cameras instead so multiple parking lots can connect into one network in the future." *(Keep under 15 seconds; do not turn into a sensor-vs-camera debate.)*
+- **Flexible fixed camera:** one camera covers many slots -> deployable on any newly installed camera angle and scalable to a multi-lot IoT network.
+- *Cue (say next):* "Existing counting systems rely on per-slot sensors that require heavy installation and maintenance. We reuse a fixed camera instead so the system can be deployed flexibly to any parking lot and connected into one network later." *(Keep under 15 seconds; do not turn into a sensor-vs-camera debate.)*
 
 ### Limitations of Prior Work
-- **Data-hungry models:** standard CNN/YOLO approaches require thousands of labeled images per camera.
+- **Data-hungry models:** standard approaches need hundreds to thousands of labeled slot images for each new camera.
 - **Hard to generalize:** accuracy drops under new camera angles, shadows, and day/night lighting shifts.
-- **Heavy for IoT:** running deep models on every video frame wastes compute and causes output flicker.
-- *Cue (say next):* "Camera-based AI already exists, but every new parking lot still requires heavy manual labeling and continuous compute."
+- **Unstable stream outputs:** per-frame predictions flicker and need temporal stabilization.
+- *Cue (say next):* "Camera-based AI already exists, but setting up each new camera angle still requires heavy manual labeling and temporal smoothing."
 
 ### Research Gap
-- Few-shot parking studies exist, **but** they treat labeled images as already given.
-- **Missing piece:** how **video frame sampling** (which $K$ frames to label and process) paired with **training-free few-shot prototypes** performs on continuous fixed-camera video.
-- *Cue (say next):* "Prior few-shot work skips the video sampling question: if we only label 1 to 8 frames from a video stream, which frames actually matter?"
+- Label-reduction parking studies exist, **but** they still use hundreds of still slot crops and treat labeled images as already given.
+- **Missing piece:** how **frame sampling** (choosing which $K$ sparse pictures to label) paired with **training-free few-shot prototypes** performs when onboarding a pretrained model to a new fixed camera angle, tested on continuous 5–10 fps day/night video.
+- *Cue (say next):* "Prior few-shot work skips the selection question: if we only label 1 to 8 pictures of a new parking lot, which pictures actually matter?"
 
 ### Why This Research
-- Identify the **practical limits** of scarce-label vision on IoT: how few labels and how small a model can we use before accuracy breaks?
-- Connect vision to **event-driven IoT** (publish state changes only, not raw video streams).
-- *Cue (say next):* "Before scaling across multiple parking lots, we need to understand the real-world limits of this method on IoT cameras and lightweight models."
+- Identify the **practical limits** of scarce-label vision with a pretrained model on an IoT camera setup: how few labeled pictures and how small a model can we use before accuracy breaks?
+- Connect vision to **event-driven IoT**: the processing node reports slot state changes only, not per-frame results.
+- *Cue (say next):* "Before scaling across multiple parking lots, we need to understand the real-world limits of onboarding any fixed IoT camera with minimal labeling and lightweight models."
 
 ---
 
 ## Slide 2: Research Objectives (วัตถุประสงค์การวิจัย)
 
 1. **Test Accuracy Limits under Scarce Data & Frame Sampling**
-   - Evaluate few-shot accuracy and F1 across ultra-low budgets ($K = 1, 2, 4, 8$ labeled frames) and sampling strategies (`consecutive`, `uniform`, `diverse`, `change`).
-   - *Cue (say next):* "Find the minimum number of labeled frames and the best sampling strategy before detection accuracy drops."
+   - Evaluate **balanced accuracy and macro-F1** (next to a majority-class baseline) across ultra-low budgets ($K = 1, 2, 4, 8$ labeled pictures per camera, with $K \times N$ slot labels reported alongside) and selection strategies (`uniform`, `diverse`, `change` in slot regions) against a `random` baseline.
+   - *Cue (say next):* "Find the minimum number of labeled pictures and the best selection strategy before detection accuracy drops."
 
-2. **Evaluate Lightweight / Edge-Ready Model Limits**
-   - Compare lightweight feature extractors (handcrafted HSV+HOG, frozen 2D `ResNet-18`) against heavier 3D video models (`R3D-18`) on accuracy vs. compute cost.
-   - *Cue (say next):* "Check whether a small image model with frame sampling is sufficient for embedded/IoT deployment, or if a heavier video model is actually necessary."
+2. **Evaluate Feature Extractor & Edge Deployment Limits**
+   - Compare feature extractors (handcrafted HSV+HOG, frozen 2D `ResNet-18`, and 3D video model `R3D-18` as a heavier reference) on accuracy vs. compute cost, and test whether the smallest model (handcrafted or a small quantized CNN) can run on an **ESP32** if time allows.
+   - *Cue (say next):* "Check whether a small model is accurate enough on a PC, and whether the smallest configuration can run on the ESP32 camera itself."
 
-3. **Analyze IoT Camera & Streaming Constraints**
-   - Stress-test the live event pipeline (`FrameGate` + temporal majority voting -> JSONL / MQTT) under lighting drift, shadows, and vehicles driving in/out.
+3. **Analyze IoT Camera & Event-Pipeline Constraints across Day and Night**
+   - Evaluate the event pipeline (temporal majority voting -> JSONL / MQTT) on **18–24 hours of recorded ~480p, 5–10 fps video** (replayed as a stream), across day, dusk/dawn, and night with vehicles driving in/out.
    - Measure **online accuracy, false-event flicker, missed transitions, and detection latency**.
-   - *Cue (say next):* "Identify where fixed IoT cameras and frame-skipping cause false alerts or delay, and how much temporal voting stabilizes events."
+   - *Cue (say next):* "Find where a fixed ESP32 camera raises false events or reacts late across a full day, and how much temporal voting stabilizes it."
 
 ---
 
 ## Slide 3: Expected Outcomes and Benefits (ผลลัพธ์และประโยชน์ที่คาดว่าจะได้รับ)
 
-<!-- TODO (Teammate): Add Expected Outcomes and Benefits here, or place in docs/slides/<topic>.md and link it. -->
-- *(Pending — add expected outcomes, practical benefits, and future application / multi-lot IoT expansion.)*
+> Full proposal text, Q&A, and ESP32 comparison: [`docs/expected-outcomes-benefits-and-scope/draft.md`](../expected-outcomes-benefits-and-scope/draft.md) and [`slides.md`](../expected-outcomes-benefits-and-scope/slides.md). Split into 3A–3C so no single slide is crowded.
+
+### 3A. Core Outcomes
+- **Pipeline:** fixed camera -> slot crops -> training-free few-shot prototype classifier -> occupied / empty.
+- **Labels vs. accuracy:** $K = 1, 2, 4, 8$ labeled pictures per camera ($K \times N$ slot labels reported alongside).
+  - Target *(tentative)*: $\ge 90\%$ balanced accuracy and macro-F1 on real daytime video (08:00–17:00, adjustable), $\le 8$ random pictures, best model.
+- **Which pictures to label (frame sampling):** `uniform`, `diverse`, `change` (in slot regions) vs. `random` baseline.
+  - Target *(tentative)*: at $K = 2$ and $4$, at least one strategy beats `random` by more than trial-to-trial spread.
+- *Cue (say next):* "Our three core results are a working pipeline, a curve showing balanced accuracy from 1 to 8 labeled pictures, and a comparison of which pictures are worth labeling. Balanced accuracy prevents an empty lot from scoring high by always predicting 'empty'."
+
+### 3B. Secondary Outcomes
+- **Models:** handcrafted features vs. frozen `ResNet-18` vs. 3D video model (`R3D-18`) — accuracy vs. compute cost.
+- **IoT prototype:** ESP32 camera (~480p, 5–10 fps) streams over local Wi-Fi to a PC; the PC runs the model and publishes slot state changes as events.
+- **On-device (if time allows):** handcrafted classifier or a small quantized CNN on the ESP32 itself.
+- **Time of day:** day / dusk or dawn / night reported separately; no night-time accuracy target.
+- *Cue (say next):* "By default the ESP32 streams to a PC, which emits state-change events; ResNet-18 and the 3D model stay on the PC. We report performance across a full day to show clearly where the method works and where it fails."
+
+### 3C. Expected Benefits
+- **Fast camera onboarding:** deploy to any new fixed camera angle by drawing slot regions once and labeling a handful of pictures.
+- **Potentially lower hardware cost:** one low-cost camera covers many slots (cost not formally evaluated).
+- **Practical guidance:** how many pictures to label, which ones to choose, and which model is enough.
+- **Academic contribution:** evidence on 1–8 labeled pictures per camera, picture-selection strategies, and few-shot behavior across day and night on continuous 5–10 fps video.
+- **Basis for future work:** connecting multiple cameras or parking lots in one IoT network.
+- *Cue (say next):* "The main benefit is rapid onboarding of a new camera with minimal labeling, plus practical guidance that scales to multi-lot IoT networks later."
 
 ---
 
 ## Slide 4: Research Scope (ขอบเขตการวิจัย)
 
-<!-- TODO (Teammate): Add Research Scope here (content, dataset, target setup, tools/tech), or place in docs/slides/<topic>.md and link it. -->
-- *(Pending — define scope: content, data/sim vs. real dataset, target camera/hardware, and tools; refer to `docs/proposal/scope.md`.)*
+### 4A. What the Study Covers *(numbers tentative)*
+- **Task:** binary occupied / empty classification per slot from one newly installed fixed camera.
+- **Learning:** training-free few-shot prototypes, $K = 1, 2, 4, 8$ labeled pictures per camera; handcrafted or frozen pretrained features.
+- **Frame sampling:** selecting the $K$ pictures to label (`uniform`, `diverse`, `change` vs. `random`). Run-time frame skipping is fixed, not a studied variable.
+- **Data:** own ESP32 recordings — 8-frame bursts every 15–60 min, day and night, over 2–3 days (train pool); continuous 18–24 h video at ~480p, 5–10 fps on a different day (test).
+- **Hardware:** ESP32-S3 camera over local Wi-Fi to a PC (with microSD backup); on-ESP32 inference attempted only for the lightest model if time allows.
+- **Evaluation:** offline replay as a stream (live demo is a bonus); balanced accuracy & macro-F1 vs. majority-class baseline, plus online events/latency and model cost.
+- *Cue (say next):* "We record our own fixed camera angle instead of using public datasets so we can validate flexible deployment of a pretrained model to any new camera installation across day and night continuous video. Splitting train and test by day prevents near-duplicate leakage."
+
+### 4B. Out of Scope
+- **Sensor vs. camera comparison** (including hardware/network cost benchmarks).
+- **Public datasets (PKLot, CNRPark+EXT) and detector-based baselines** (own fixed camera validates flexible new-angle deployment and includes night video).
+- **Sim-to-real transfer** (`simulation/` is used only to develop and verify the pipeline).
+- **Run-time frame skipping as a studied variable; end-to-end network latency.**
+- **Moving or multiple cameras, multiple lots, licence plates, vehicle tracking/type.**
+- **Mobile app, dashboard, payment, reservation, guaranteed night/severe-weather accuracy.**
+- *Cue (say next):* "To keep one clear goal within our timeline, we exclude these items. Night-time is recorded and reported honestly, without guaranteeing night accuracy. Raw footage requires site-owner permission and stays private."
 
 ---
 
@@ -111,10 +133,10 @@ Pick one before finalizing the cover slide:
 | NoScope [33] | Skips redundant fixed-camera frames | Saves compute, not labels |
 
 ### Research Gap
-- **"Few" is not few enough:** parking label-reduction work uses hundreds to thousands of images [7]–[11].
-- **Video not used as the label source:** no study of *which* frames of a fixed-camera video to label [3], [33].
-- **Evaluation leakage:** random splits of near-identical frames inflate results [3], [13]. Split by time instead.
-- *Cue (say next):* "Among the works we reviewed, none combines true few-shot labels, low-fps fixed-camera video and on-device IoT inference."
+- **"Few" is not few enough:** parking label-reduction work still uses hundreds to thousands of slot images [7]–[11] (closest work [10] reports ~97% with 256 real crops).
+- **No picture-selection study on continuous day/night video:** public sets are fixed-viewpoint stills (PKLot has no night) [1]–[3], and prior work does not compare *which* sparse captures to label for a newly installed fixed camera tested on 5–10 fps video [3], [33].
+- **Evaluation leakage:** random splits of near-identical frames inflate results [3], [13]. Split by day instead.
+- *Cue (say next):* "Among the works we reviewed, none combines 1–8 labeled pictures per camera, picture-selection strategies, and evaluation on continuous day/night 5–10 fps IoT camera video."
 
 ---
 
@@ -148,6 +170,9 @@ Pick one before finalizing the cover slide:
 ## Presenter Guardrails (Do Not Put on Slides)
 
 - **Sensor comparison:** Keep sensors as a 1-sentence opening motivation only (per advisor guidance in `docs/proposal/scope.md`).
-- **Embedded wording:** Keep "Lightweight / Edge-Ready Model" unless benchmarking on physical edge hardware (Raspberry Pi / Jetson) is confirmed.
+- **Hardware & on-device wording:** Do not claim ResNet-18 or R3D-18 runs on the ESP32, or that the camera itself outputs events. By default, the ESP32 streams ~480p @ 5–10 fps over local Wi-Fi to a PC; on-device inference (handcrafted or tiny quantized CNN) is attempted only if time allows.
+- **Units:** Say "labeled pictures per camera" for `K = 1, 2, 4, 8` and report `K × N` slot labels alongside when comparing with prior work.
+- **Tentative targets:** Say "tentative" aloud with the ≥90% daytime balanced-accuracy/macro-F1 target. Night-time is evaluated and reported with no pass target.
+- **Why own camera vs. PKLot / CNRPark+EXT:** Goal is to test flexible onboarding of a pretrained model to any newly installed fixed camera angle on continuous day/night 5–10 fps video (PKLot has fixed viewpoints, 5-min stills, and no night images).
 - **Simulation results:** Treat simulator outputs (`simulation/`) strictly as pipeline verification, not real-world research findings.
-- **Citations:** Verify papers in `literature/notes/related-work.md` and populate `literature/references.bib` before citing them on slides.
+- **Citations:** Every reference is verified in `literature/references.bib`. For dos Santos et al. [10], only the abstract figure ("as few as 256 labeled samples", ~97%) is confirmed; do not quote "64" until someone checks the full text.

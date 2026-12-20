@@ -26,7 +26,7 @@ Detect occupied and empty parking slots from a camera, with little labeled data.
 ## Out of scope
 
 - Sensor versus camera comparison.
-- Public datasets (PKLot, CNRPark+EXT) and detector-based baselines.
+- Public datasets (PKLot, CNRPark+EXT) and detector-based baselines. Own fixed ESP32 recordings are used instead to validate flexible onboarding of a pretrained model onto any newly installed camera angle with continuous 5–10 fps day/night video (public datasets are fixed-viewpoint stills, and PKLot lacks night images).
 - Training on simulated data and transferring to real footage (sim-to-real).
 - Run-time frame skipping as a studied variable. The pipeline may skip frames, but with a fixed setting.
 - Dedicated low-light hardware or methods, severe weather, multiple cameras or lots, and a user-facing application.
@@ -54,4 +54,3 @@ See `literature/notes/related-work.md` for related work and its verification sta
 - Storage for the raw recording: roughly 9–35 GB for 24 hours, more than the repo's 0.5 GB data limit.
 - A tool for drawing slot regions and labeling pictures, and a written rule for when a slot counts as occupied while a vehicle enters or leaves. Neither exists yet.
 - The change-based sampler in `src/vision/sampling/samplers.py` compares whole frames; it needs changing to slot regions.
-- The slides (`docs/slides/research-proposal.md`) and the literature review (PR #1) still describe labeled frames taken from video, "frames per class", ResNet-18 as edge-ready and on-device inference as given. They need aligning with the decisions above.

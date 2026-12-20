@@ -126,7 +126,7 @@ Python, OpenCV, NumPy and PyTorch (pretrained models from torchvision and timm) 
 - Prediction of future parking availability.
 - A user-facing application (mobile app, dashboard), payment or reservation features.
 - Training on simulated data and transferring it to real footage (sim-to-real).
-- Evaluation on public datasets, and detector-based baselines.
+- Evaluation on public datasets (PKLot, CNRPark+EXT), and detector-based baselines. Own fixed ESP32 recordings are used instead so the study validates flexible onboarding of a pretrained model onto any newly installed fixed camera angle on continuous 5–10 fps day/night video (public sets are fixed-viewpoint still snapshots, and PKLot contains no night images).
 - Guaranteed night-time performance, and dedicated low-light hardware or methods (infrared illumination, image enhancement), unless time allows.
 - Severe weather conditions (rain, fog), unless they happen to occur during recording.
 - End-to-end latency including network transfer, unless the live set-up is built.
@@ -145,10 +145,5 @@ Python, OpenCV, NumPy and PyTorch (pretrained models from torchvision and timm) 
 | Daytime hours for the 90% target | 08:00–17:00, to adjust after the first recording |
 | Exact ESP32 board | Not decided; an ESP32-S3 board with a microSD slot is suggested in the comparison file |
 | Storage for the raw recording | Roughly 9–35 GB for 24 hours, which exceeds the repo's current 0.5 GB data limit |
-| Slides (objective 1) | List "consecutive" frames and K "labeled frames"; to be aligned with sparse pictures, a random baseline, and the definition of frame sampling used here |
-| Slides (objective 3) | Stress-test frame skipping; here frame skipping is a fixed setting, not a studied variable |
-| Slides (intro and objective 2) | Say "publish state changes only, not raw video streams", "which K frames to label and process", and call ResNet-18 "lightweight / edge-ready". Here video is streamed to the PC by default, only labeling is studied, and ResNet-18 runs on the PC only |
-| Slides (presenter guardrails) | Name Raspberry Pi / Jetson as the edge hardware; the device is now an ESP32 |
-| Literature review (PR #1) | Not confirmed yet. It says about 5 fps, "frames per class", and on-device inference as given; this draft says 5–10 fps, pictures per camera, and on-device only if time allows. Its gap 2 and "how our project differs" assume video is the source of labeled frames; labeled data are now sparse still pictures, so that part needs rewriting |
-| dos Santos et al. label range (64 to 1,024) | From the literature review draft. Only the abstract ("as few as 256 labeled samples") was confirmed; the full text is behind the publisher's paywall |
+| dos Santos et al. label range (64 to 1,024) | Only the abstract ("as few as 256 labeled samples", ~97%) is confirmed; the full text is behind the publisher's paywall |
 | Numeric targets | Placeholders to revise after the first real-data runs |

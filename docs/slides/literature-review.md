@@ -1,6 +1,6 @@
 # Literature Review and References
 
-Few-shot parking slot occupancy detection from low frame rate IoT camera video.
+Few-shot parking slot occupancy detection from a fixed IoT camera (~480p, 5–10 fps).
 
 Full write-up behind Slide 5 (Literature Review) and Slide 6 (References) in [`research-proposal.md`](research-proposal.md). BibTeX for every entry is in [`literature/references.bib`](../../literature/references.bib).
 
@@ -9,14 +9,14 @@ Full write-up behind Slide 5 (Literature Review) and Slide 6 (References) in [`r
 ## Summary
 
 - Camera-based parking occupancy detection is well studied. The standard datasets are PKLot [1] and CNRPark+EXT [2]. Accuracy is close to 99% on the lot a model was trained on, but **drops sharply on a new lot or camera** [1], [2], [8].
-- Work that cuts the labels needed for a new lot already exists. The closest to ours is dos Santos et al. (BRACIS 2025) [10]: 64 to 1,024 real crops from the new camera reach about 97%. But "few" there still means hundreds, and all inputs are **still images**, not video.
+- Work that cuts the labels needed for a new lot already exists. The closest to ours is dos Santos et al. (BRACIS 2025) [10]: the abstract reports accuracy close to 97% with as few as 256 real crops from the new camera (a 64 to 1,024 range requires full-text confirmation). Still, "few" means hundreds of slot crops, and all inputs are **still images**, not continuous video.
 - General few-shot learning has a clear foundation: Prototypical Networks [20], and work showing that a good embedding plus a simple classifier is enough [22]–[24]. Its benchmarks are generic images, not a fixed camera over a parking lot, and accuracy drops as the target domain moves away from natural images [26].
 - Few-shot video [31] and frame sampling work [29], [32] mostly target action recognition, where motion is the signal. A parking lot is nearly static. Fixed-camera video work [33] shows consecutive frames are highly redundant, but it does not reduce labels.
-- **Proposed gap:** among the works reviewed, none combines (1) true few-shot labels (single digits to tens), (2) low frame rate video (~5 fps) as input, including which frames to label, and (3) on-device IoT inference that publishes only slot state.
+- **Proposed gap:** among the works reviewed, none combines (1) true few-shot budgets of 1–8 labeled pictures per camera (reporting $K \times N$ slot labels alongside), (2) picture-selection strategies from a sparse multi-day pool tested on continuous 5–10 fps day/night video from a newly installed fixed camera angle, and (3) an ESP32-based IoT event pipeline (offloaded to a PC by default, with on-device inference tested for the lightest model if time allows).
 
 ## 1. Topic as understood
 
-A fixed IoT camera watches a parking lot and records low frame rate video (about 5 fps, resolution not decided). The system labels each slot **empty or occupied**. Very few labeled examples are available, so it uses few-shot learning, and it must run on a resource-limited device.
+A fixed ESP32 IoT camera watches a newly installed parking lot angle (~480p, 5–10 fps). Labeled support data are captured sparsely (8-frame bursts every 15–60 minutes over 2–3 days), and the system is tested on 18–24 hours of continuous day/night video from a different day. Each slot is classified **empty or occupied** using training-free few-shot prototypes from very few labeled pictures. By default, the ESP32 streams over local Wi-Fi to a PC that runs the model and publishes state-change events; on-device inference (handcrafted features or a small quantized CNN) is attempted only if time allows.
 
 The question for this review: *has this idea been done, and how does our work differ?*
 
@@ -41,7 +41,7 @@ The PKLot group has a line of work on this:
 - Hochuli et al. [7] compare ways to mark slots (polygon, bounding box, fixed-size square). **Fewer than 1,000 labels** were enough to fine-tune a model for a new lot, and rough squares worked fine.
 - Hochuli et al. [8] test with no labels from the new lot (cross-dataset). MobileNetV3 trained on PKLot averages about 95.5% on unseen lots. They split train and test by day to avoid leakage.
 - Alves et al. [9] use an ensemble to pseudo-label the new lot's unlabeled crops, then distil it into students 26 times smaller for edge devices.
-- **dos Santos et al. [10] (BRACIS 2025) is the closest work to ours.** Class-specific DCGANs (empty, occupied) generate extra crops from a few real crops of the new camera, then MobileNetV3-Large is fine-tuned. Across 12 cross-dataset scenarios (PKLot and CNRPark-EXT) with 64, 128, 256, 512 and 1,024 real crops, average accuracy is about 96.8% at 64 crops and about 97% at 256 (full text). The crops are the first day in time order; frame selection from video is not studied, and on-device runtime is not measured.
+- **dos Santos et al. [10] (BRACIS 2025) is the closest work to ours.** Class-specific DCGANs (empty, occupied) generate extra crops from a few real crops of the new camera, then MobileNetV3-Large is fine-tuned. The abstract confirms ~97% accuracy with as few as 256 real crops across PKLot and CNRPark+EXT (the broader 64–1,024 range and 96.8% at 64 crops need independent full-text confirmation before quoting). Frame/picture selection strategies are not studied, inputs are still images, and on-device runtime is not measured.
 - Cunha et al. [11] (2026) learn features from unlabeled data with autoencoders, then train classifiers on few labels, reaching 93–96% across datasets.
 
 **Takeaway:** this line shows labels can be cut a lot, but "few" still means hundreds to a thousand, every work uses **still images** from PKLot/CNRPark, and none tests true few-shot budgets of single digits to tens.
@@ -94,7 +94,7 @@ FADACS [42] and ALL [43] use few-shot/meta-learning and domain adaptation to pre
 | Hochuli et al. [7] | PKLot | < 1,000 | No | No | Rough labels are enough | Still hundreds, one dataset |
 | Hochuli et al. [8] | PKLot, CNRPark-EXT and others | 0 | No | Light models | No labels for a new lot, split by day | Uses no target labels at all, depends on training set |
 | Alves et al. [9] | Stills | Pseudo-labels | No | 26x smaller model | Edge-sized | No on-device measurement in abstract |
-| **dos Santos et al. [10]** | Stills + GAN images | 64–1,024 | No | Light model (MobileNetV3) | Closest to us, ~97% at 256 | No frame selection study, no device runtime |
+| **dos Santos et al. [10]** | Stills + GAN images | 256 confirmed (64–1,024 unverified) | No | Light model (MobileNetV3) | Closest to us, ~97% at 256 | No selection study, still images, no device runtime |
 | Cunha et al. [11] | Stills + unlabeled data | Few (count not in abstract) | No | Not stated | Uses unlabeled data | No video |
 | da Luz et al. [12] | Campus camera | Many (detector) | Not stated | Yes | Full per-slot system, 98.8% | Not few-shot, ~8 s per image |
 | Yunganina Mamani et al. [13] | Fixed camera, day/night | Many (1,463 images) | No | No (server) | Exposes data leakage | One lot, many labels |
@@ -102,23 +102,23 @@ FADACS [42] and ALL [43] use few-shot/meta-learning and domain adaptation to pre
 | OTAM [31] | Action video | Few-shot (needs meta-training) | Yes | No | Few-shot on video | Actions, not static scenes |
 | NoScope [33] | Fixed-camera video | Big model labels for it | Yes | Speed-focused | Skips redundant frames | Does not reduce labels |
 | Horn & Houben [39] | Synthetic video → real 5 fps video | 0 real | Yes | No | Sim-to-real at 5 fps | Handcrafted features, not few-shot |
-| **Our project** | IoT camera video, ~5 fps | Few-shot (single digits to tens) | Yes | Yes | See Section 4 | |
+| **Our project** | ESP32 camera (~480p, 5–10 fps; sparse bursts for train, 18–24 h day/night video for test) | 1–8 pictures/camera ($K \times N$ slot labels) | Yes (test) | ESP32 -> PC (on-device optional) | See Section 4 | |
 
 ## 4. Research gap and how our project differs
 
 ### Research gap (conclusions from the works reviewed, not a claim about all work in existence)
 
-1. **"Few" is not few enough:** label-reduction work for parking [7]–[11] uses hundreds to thousands of images. We found none testing true few-shot budgets (e.g. 1, 2, 4, 8 labeled frames per class) on a newly installed camera.
-2. **Video is not used as the labeling source:** the main datasets are stills minutes apart [1]–[3]. Few-shot video [31] and frame selection work [29], [32]–[34] target actions or pick frames at inference time. We found no study of *which frames of a fixed-camera video to label* when consecutive frames are nearly identical [33], [3].
-3. **Edge systems still need full training:** systems that run on real devices [2], [12] use many labels, and most few-shot work is not measured on IoT devices.
-4. **Evaluation often leaks:** [3] and [13] show that random splits of images taken close in time inflate results, which gets worse with 5 fps video.
+1. **"Few" is not few enough:** label-reduction work for parking [7]–[11] uses hundreds to thousands of slot images (closest work [10] confirms 256 real crops in its abstract). We found none testing 1, 2, 4, and 8 labeled pictures per camera ($K \times N$ slot labels reported alongside) on a newly installed fixed camera angle.
+2. **Picture selection and continuous day/night video are rarely combined:** the main datasets are fixed-viewpoint stills taken minutes apart, and PKLot has no night images [1]–[3]. Few-shot video [31] and frame selection work [29], [32]–[34] target action recognition or inference-time skipping. We found no study comparing *which* sparse pictures to label (`uniform`, `diverse`, `change` vs. `random`) when onboarding a pretrained model to a new fixed camera tested on continuous 5–10 fps day/night video [3], [33].
+3. **Edge systems still need full training:** systems measured on real devices [2], [12] use many labels, while few-shot parking studies rarely test ESP32-class streaming, event-level stability (flicker, missed transitions, latency), or whether the smallest classifier can fit on-device.
+4. **Evaluation often leaks:** [3] and [13] show that random splits of images taken close in time inflate results, which gets worse with continuous 5–10 fps video.
 
 ### How our project differs
 
-- Uses **true few-shot** label budgets, not hundreds; the closest work [10] starts at 64 images.
-- Uses **low frame rate video (~5 fps)** from an IoT camera as input, and treats the choice of frames to label as an experimental variable, instead of stills taken minutes apart.
-- Designed to **run on a resource-limited device** and publish only slot state changes, not images or per-frame results.
-- Plans a **time-based train/test split** to avoid leakage, following [3], [13].
+- Tests **1–8 labeled pictures per camera** (reporting both $K$ pictures and $K \times N$ slot labels) using training-free few-shot prototypes, rather than hundreds of labeled crops [10].
+- Evaluates **flexible onboarding of a pretrained model on a newly installed fixed ESP32 camera angle** (~480p, 5–10 fps), treating *which* sparse pictures (8-frame bursts every 15–60 min over 2–3 days) to label as an experimental variable, tested on 18–24 h continuous day/night video.
+- Connects vision to an **event-driven IoT pipeline** (ESP32 streams to a PC that emits state-change events via JSONL/MQTT; on-ESP32 inference attempted for the smallest model if time allows).
+- Uses a **day-based train/test split** (labeled pictures and test video on different days) to avoid leakage, following [3], [13].
 
 When writing the gap, say "among the works reviewed, we found no..." rather than "nobody has done...", and run one more search on Google Scholar or IEEE Xplore before submitting.
 
@@ -149,7 +149,7 @@ When writing the gap, say "among the works reviewed, we found no..." rather than
 16. A. Banks, E. Briggs, K. Borgendale, and R. Gupta, Eds., "MQTT version 5.0," OASIS Standard, Mar. 2019. [Online]. Available: https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html
 17. A. Howard *et al.*, "Searching for MobileNetV3," in *Proc. IEEE/CVF Int. Conf. Computer Vision (ICCV)*, 2019, pp. 1314–1324. [Online]. Available: https://openaccess.thecvf.com/content_ICCV_2019/html/Howard_Searching_for_MobileNetV3_ICCV_2019_paper.html
 18. B. Jacob *et al.*, "Quantization and training of neural networks for efficient integer-arithmetic-only inference," in *Proc. IEEE Conf. Computer Vision and Pattern Recognition (CVPR)*, 2018, pp. 2704–2713. [Online]. Available: https://openaccess.thecvf.com/content_cvpr_2018/html/Jacob_Quantization_and_Training_CVPR_2018_paper.html
-19. O. Vinyals, C. Blundell, T. Lillicrap, K. Kavukcuoglu, and D. Wierstra, "Matching networks for one shot learning," in *Advances in Neural Information Processing Systems*, vol. 29, 2016. [Online]. Available: https://proceedings.neurips.cc/paper/6385-match
+19. O. Vinyals, C. Blundell, T. Lillicrap, K. Kavukcuoglu, and D. Wierstra, "Matching networks for one shot learning," in *Advances in Neural Information Processing Systems*, vol. 29, 2016, pp. 3630–3638. [Online]. Available: https://arxiv.org/abs/1606.04080
 20. J. Snell, K. Swersky, and R. S. Zemel, "Prototypical networks for few-shot learning," in *Advances in Neural Information Processing Systems (NIPS)*, 2017. [Online]. Available: https://arxiv.org/abs/1703.05175
 21. C. Finn, P. Abbeel, and S. Levine, "Model-agnostic meta-learning for fast adaptation of deep networks," in *Proc. 34th Int. Conf. Machine Learning (ICML)*, PMLR vol. 70, 2017, pp. 1126–1135. [Online]. Available: https://proceedings.mlr.press/v70/finn17a.html
 22. W.-Y. Chen, Y.-C. Liu, Z. Kira, Y.-C. F. Wang, and J.-B. Huang, "A closer look at few-shot classification," in *Proc. Int. Conf. Learning Representations (ICLR)*, 2019. [Online]. Available: https://arxiv.org/abs/1904.04232

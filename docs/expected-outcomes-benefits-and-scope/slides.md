@@ -75,7 +75,7 @@ Draft v0.2, 2026-12-20. Follows the flashcard format of [`docs/slides/research-p
 - **Simulation results:** do not quote them as findings. If asked, say early simulation runs only confirmed that the pipeline works.
 - **On-device wording:** do not say the model "runs on the ESP32" or that the camera "outputs events". The camera streams to a PC; on-device is attempted for the handcrafted classifier or a small quantized CNN if time allows.
 - **Units:** say "labeled pictures" for what we label and "slot labels" for the per-slot count. Keep "labeled samples" only when quoting the prior work.
-- **Citations:** dos Santos et al. (BRACIS 2025) is not yet in `literature/references.bib`. Only its abstract figure ("as few as 256 labeled samples", about 97%) is confirmed. Do not quote "64" until someone checks the full text.
+- **Citations:** dos Santos et al. (BRACIS 2025) is in `literature/references.bib` (`dossantos2025generative`). Only its abstract figure ("as few as 256 labeled samples", about 97%) is confirmed. Do not quote "64" until someone checks the full text.
 
 ### Terms, if someone asks
 
@@ -100,12 +100,14 @@ Draft v0.2, 2026-12-20. Follows the flashcard format of [`docs/slides/research-p
 7. **How will you label 18–24 hours of test video?** Only a subset is labeled by hand, including when vehicles arrive and leave. The labeling tool and the rule for when a slot counts as occupied still have to be made.
 8. **Why an ESP32 if the model runs on a PC?** It is a low-cost camera, and it lets us test whether the smallest model can run on the device itself.
 9. **Where will you record, and how many slots?** Not decided yet, and the site owner's permission is still needed.
-10. **Why not test on PKLot or CNRPark+EXT?** The proposal has no stated reason yet. Agree one with the team before presenting. One fact that may help: PKLot has no night images.
-11. **Which few-shot classifier exactly?** The proposal text says only "few-shot classifier"; slide 1 says "training-free few-shot prototypes". Agree the wording with the team.
+10. **Why not test on PKLot or CNRPark+EXT?** We want to validate flexible onboarding of a pretrained model onto any newly installed fixed camera angle on continuous 5–10 fps day/night video. Public sets use fixed-viewpoint still snapshots taken minutes apart, and PKLot has no night images.
+11. **Which few-shot classifier exactly?** Training-free few-shot prototype classifier (nearest class mean with cosine similarity on L2-normalized embeddings, matching `src/vision/fewshot/prototype.py`).
 
 ---
 
-## Note for the owners of slides 0, 1 and 2
+## Note for the owners of slides 0, 1 and 2 *(Resolved 2026-12-20)*
+
+> **Resolved:** All eight alignment edits below and the literature-review items have been merged into [`docs/slides/research-proposal.md`](../slides/research-proposal.md) and [`docs/slides/literature-review.md`](../slides/literature-review.md). Kept below for traceability.
 
 Written 2026-12-20. Slides 0–2 in [`docs/slides/research-proposal.md`](../slides/research-proposal.md) were written before the decisions now recorded in [`docs/proposal/scope.md`](../proposal/scope.md) and [`draft.md`](draft.md). If they are presented unchanged before slides 3 and 4, the audience will hear two different versions of the project in eight places.
 
