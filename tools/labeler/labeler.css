@@ -1,0 +1,384 @@
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  margin: 0;
+  overflow: hidden;
+  background: #1e1e1e;
+  color: #d8d8d8;
+  font: 13px system-ui, sans-serif;
+}
+
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid #555;
+  border-radius: 3px;
+  background: #3a3a3a;
+  color: #eee;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #474747;
+}
+
+button[aria-pressed="true"] {
+  border-color: #e8a33d;
+  background: #5a5a5a;
+}
+
+button.primary {
+  border-color: #e8a33d;
+  background: #e8a33d;
+  color: #181818;
+  font-weight: 600;
+}
+
+svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+kbd {
+  padding: 0 4px;
+  border: 1px solid #666;
+  border-radius: 3px;
+  color: #bbb;
+  font: 11px ui-monospace, monospace;
+}
+
+input[type="range"],
+input[type="checkbox"] {
+  accent-color: #e8a33d;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.caption {
+  margin-right: 6px;
+  color: #a8a8a8;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-bottom: 1px solid #111;
+  background: #2b2b2b;
+}
+
+main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.center {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px;
+  border-bottom: 1px solid #111;
+  background: #333;
+}
+
+#status {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: #c4c4c4;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#zoom {
+  min-width: 44px;
+  text-align: center;
+}
+
+.viewer {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #171717;
+}
+
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.transport {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-top: 1px solid #111;
+  background: #333;
+}
+
+.transport button {
+  width: 44px;
+}
+
+#position {
+  min-width: 90px;
+  text-align: center;
+}
+
+.strip {
+  flex: none;
+  padding-top: 4px;
+  overflow-x: scroll;
+  overflow-y: hidden;
+  border-top: 1px solid #111;
+  background: #222;
+}
+
+/* Chromium: a taller bar whose thumb stays easy to grab on long clips. Firefox uses scrollbar-color. */
+.strip::-webkit-scrollbar {
+  height: 14px;
+  background: #181818;
+}
+
+.strip::-webkit-scrollbar-thumb {
+  min-width: 48px;
+  border: 2px solid #181818;
+  border-radius: 6px;
+  background: #777;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .strip {
+    scrollbar-color: #777 #181818;
+  }
+}
+
+#track {
+  position: relative;
+  height: 104px;
+}
+
+.strip .thumb {
+  position: absolute;
+  top: 0;
+  display: block;
+  width: 138px;
+  height: 100px;
+  padding: 3px;
+  border: 0;
+  background: #2c2c2c;
+}
+
+.thumb img {
+  display: block;
+  width: 100%;
+  height: 76px;
+  object-fit: contain;
+  background: #111;
+}
+
+.thumb span {
+  display: block;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.thumb.changed span::after {
+  content: " ● edit";
+  color: #ff8a3c;
+}
+
+.strip .thumb.current {
+  background: #8a6a35;
+}
+
+aside {
+  display: flex;
+  flex-direction: column;
+  width: 300px;
+  min-height: 0;
+  overflow-y: auto;
+  border-left: 1px solid #111;
+  background: #2b2b2b;
+}
+
+.file {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+h2 {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 36px;
+  margin: 0;
+  padding: 4px 12px;
+  background: #383838;
+  font-size: 13px;
+}
+
+h2 button {
+  height: 26px;
+  font-weight: 400;
+}
+
+.history,
+.slots {
+  position: relative;
+  overflow-y: auto;
+}
+
+.history {
+  flex: 0 0 150px;
+}
+
+.slots {
+  flex: 1 1 320px;
+  min-height: 96px;
+}
+
+.history button {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  height: 26px;
+  border: 0;
+  border-bottom: 1px solid #222;
+  border-radius: 0;
+  background: none;
+}
+
+.history button.current {
+  background: #4a4a4a;
+}
+
+.history span:first-child {
+  color: #b4b4b4;
+}
+
+.slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 8px 0 12px;
+  border-bottom: 1px solid #222;
+}
+
+.slot i {
+  width: 10px;
+  height: 10px;
+  background: var(--state);
+}
+
+.slot span {
+  flex: 1;
+}
+
+.slot .state {
+  width: 84px;
+  height: 24px;
+  border-radius: 12px;
+  background: #222;
+  color: var(--state);
+}
+
+.slot .remove {
+  border: 0;
+  background: none;
+  font-size: 16px;
+}
+
+.check {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+}
+
+.config {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 12px;
+  padding: 10px 12px;
+}
+
+.config label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.config span {
+  display: flex;
+  justify-content: space-between;
+}
+
+dialog {
+  max-width: 460px;
+  border: 1px solid #555;
+  border-radius: 6px;
+  background: #2b2b2b;
+  color: #d8d8d8;
+}
+
+dialog h2 {
+  margin-bottom: 8px;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+}
+
+dd {
+  margin: 0;
+}

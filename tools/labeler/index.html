@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Parking slot labeler</title>
+  <link rel="stylesheet" href="labeler.css">
+</head>
+<body>
+  <header class="top">
+    <div class="group">
+      <span class="caption">IMPORT</span>
+      <button type="button" data-open="frames">Open frames</button>
+      <button type="button" data-open="import-slots">Load slots.json</button>
+      <button type="button" data-open="import-labels">Load labels.csv</button>
+      <input type="file" id="frames" accept=".jpg,.jpeg,.png" multiple hidden>
+      <input type="file" id="import-slots" accept=".json" hidden>
+      <input type="file" id="import-labels" accept=".csv" hidden>
+    </div>
+    <div class="group">
+      <span class="caption">EXPORT</span>
+      <button type="button" id="export-slots">Save slots.json</button>
+      <button type="button" id="export-labels" class="primary">Save labels.csv</button>
+      <button type="button" id="help-button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="center">
+      <div class="toolbar">
+        <div class="group">
+          <button type="button" data-tool="draw" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg>Draw <kbd>D</kbd>
+          </button>
+          <button type="button" data-tool="erase" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15l9-10 7 7-8 8H9zM8 11l7 7M12 20h9"/></svg>Erase <kbd>E</kbd>
+          </button>
+          <button type="button" data-tool="status" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4a5 5 0 0 0-5 6.5L4 16.5a2 2 0 0 0 3 3l6-6A5 5 0 0 0 19.5 8l-3 3L13 7.5l3-3z"/></svg>Edit status <kbd>S</kbd>
+          </button>
+        </div>
+        <p id="status" role="status">Open frames to start.</p>
+        <div class="group">
+          <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out (−)">−</button>
+          <output id="zoom"></output>
+          <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in (+)">+</button>
+          <button type="button" id="zoom-fit" title="Fit to window (F)">Fit</button>
+          <button type="button" id="zoom-full" title="Actual size (Z)">100%</button>
+        </div>
+      </div>
+
+      <div class="viewer"><canvas id="canvas" aria-label="Current frame with slot boxes"></canvas></div>
+
+      <div class="transport">
+        <button type="button" data-go="first" aria-label="First frame" title="First frame (Home)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5l-10 7 10 7z"/></svg>
+        </button>
+        <button type="button" data-go="-1" aria-label="Previous frame" title="Previous frame (←)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5L7 12l10 7z"/></svg>
+        </button>
+        <output id="position">0 / 0</output>
+        <button type="button" data-go="1" aria-label="Next frame" title="Next frame (→)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l10 7-10 7z"/></svg>
+        </button>
+        <button type="button" data-go="last" aria-label="Last frame" title="Last frame (End)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l10 7-10 7z"/></svg>
+        </button>
+      </div>
+      <div id="strip" class="strip"><div id="track"></div></div>
+    </section>
+
+    <aside>
+      <div class="file"><b id="name">No frames</b><span id="counter">0 / 0</span></div>
+      <h2>Change history</h2>
+      <div id="history" class="history"></div>
+      <h2>Labels / objects <button type="button" id="clear">Clear all</button></h2>
+      <div id="slots" class="slots"></div>
+      <label class="check"><input type="checkbox" id="show-labels" checked> Show labels on image <kbd>H</kbd></label>
+      <h2>Editing tool config</h2>
+      <div class="config">
+        <label><span>Border size <output id="border-value">2px</output></span><input type="range" id="border" min="1" max="6" value="2"></label>
+        <label><span>Fill opacity <output id="opacity-value">28%</output></span><input type="range" id="opacity" min="0" max="60" value="28"></label>
+      </div>
+    </aside>
+  </main>
+
+  <dialog id="help">
+    <h2>Keyboard shortcuts</h2>
+    <dl>
+      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Previous or next frame</dd>
+      <dt><kbd>Shift</kbd> + <kbd>←</kbd> <kbd>→</kbd></dt><dd>Move 10 frames</dd>
+      <dt><kbd>Home</kbd> <kbd>End</kbd></dt><dd>First or last frame</dd>
+      <dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Previous or next change</dd>
+      <dt><kbd>D</kbd> <kbd>E</kbd> <kbd>S</kbd></dt><dd>Draw, erase, edit status</dd>
+      <dt><kbd>0</kbd> – <kbd>9</kbd></dt><dd>Switch that slot between empty and occupied</dd>
+      <dt><kbd>+</kbd> <kbd>−</kbd></dt><dd>Zoom in or out (also mouse wheel)</dd>
+      <dt><kbd>F</kbd> <kbd>Z</kbd></dt><dd>Fit to window, actual size</dd>
+      <dt><kbd>Space</kbd> + drag</dt><dd>Pan (also middle-button drag)</dd>
+      <dt><kbd>H</kbd></dt><dd>Show or hide labels</dd>
+      <dt><kbd>?</kbd></dt><dd>Show this list</dd>
+    </dl>
+    <p>A change holds for later frames until you switch that slot again. A moving car counts as occupying a slot only while its centre is inside the slot. Draw each box large enough to hold the whole parked car.</p>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+
+  <script src="labeler.js"></script>
+</body>
+</html>

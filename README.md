@@ -27,6 +27,7 @@ Camera-based detection of occupied parking slots, using a scarce labeled dataset
 ├── models/          checkpoints/ and exported/ (ONNX, TFLite), untracked
 ├── deploy/          Docker, edge deployment scripts
 ├── scripts/         One-off CLI scripts (download data, train, benchmark)
+├── tools/           labeler/ (browser tool: slot boxes and occupancy labels)
 └── tests/           Unit and integration tests
 ```
 
@@ -58,11 +59,31 @@ python -m src.pipeline.live --source data/interim/sim/test/clip.mp4 --out live.m
 
 A real camera (index or `rtsp://` URL) needs its own `slots.json` and a few labeled frames. The saved prototypes
 carry the sim's slot ROIs and a 640x360 size check, so a real feed is refused until you calibrate it.
-Tools to draw ROIs and label frames are not built yet.
+To draw the ROIs and label frames, use the labeling tool below.
 
 Events are JSON lines (`{"t", "frame", "slot", "state", "kind"}`), printed and/or written to `--events`.
 `--mqtt host[:port]` publishes them to `<topic>/<slot>` (needs `paho-mqtt`; written but not tested here).
 `opencv-python-headless` has no window, so write an annotated video with `--out` and open it in a player.
+
+## Labeling tool
+
+`tools/labeler/index.html` draws slot boxes and labels frames. Open it in a browser. It needs no server.
+
+```bash
+mkdir -p data/interim/frames/cam1
+ffmpeg -i data/interim/cam1/clip.mp4 -fps_mode passthrough -start_number 0 -q:v 3 data/interim/frames/cam1/%06d.jpg
+xdg-open tools/labeler/index.html
+```
+
+1. Press **Open frames** and choose **all** frame images (Ctrl+A in the file dialog).
+2. Draw one box per slot.
+3. Press `S` (Edit status). Click a slot, or press its number, when its state changes. The state holds for later frames.
+4. Save `slots.json` and `labels.csv`. Move both next to `clip.mp4`.
+5. Run `python -m src.pipeline.calibrate --clip data/interim/cam1`.
+
+Press `?` in the tool for all keyboard shortcuts (frames, tools, zoom, pan).
+
+The tool does not save your work. To continue later, load the frames, then load both saved files.
 
 ## Disk budget
 
